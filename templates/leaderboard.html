@@ -1,0 +1,90 @@
+{% extends "layout.html" %}
+
+{% block title %}Leaderboard{% endblock %}
+
+{% block bodyclass %}{% endblock %}
+
+{% block main %}
+<div class="container leaderboard-container">
+
+    <h1 class="text-center mb-5">Leaderboard</h1>
+
+    <!-- Mode Filter -->
+    <div class="text-center mb-4">
+        <div class="btn-group">
+            <a href="/leaderboard?mode=all"
+               class="btn btn-filter {% if selected_mode == 'all' %}active{% endif %}">
+                All
+            </a>
+            <a href="/leaderboard?mode=normal"
+               class="btn btn-filter {% if selected_mode == 'normal' %}active{% endif %}">
+                Normal
+            </a>
+            <a href="/leaderboard?mode=timed"
+               class="btn btn-filter {% if selected_mode == 'timed' %}active{% endif %}">
+                Timed
+            </a>
+            <a href="/leaderboard?mode=words"
+               class="btn btn-filter {% if selected_mode == 'words' %}active{% endif %}">
+                Words
+            </a>
+        </div>
+    </div>
+
+    <!-- Scores Table -->
+    {% if scores %}
+    <div class="table-responsive">
+        <table class="table leaderboard-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>WPM</th>
+                    <th>Accuracy</th>
+                    <th>Mode</th>
+                    <th>Difficulty</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for score in scores %}
+                <tr class="{% if loop.index == 1 %}rank-gold{% elif loop.index == 2 %}rank-silver{% elif loop.index == 3 %}rank-bronze{% endif %}">
+                    <td>
+                        {% if loop.index == 1 %}
+                            1st
+                        {% elif loop.index == 2 %}
+                            2nd
+                        {% elif loop.index == 3 %}
+                            3rd
+                        {% else %}
+                            {{ loop.index }}th
+                        {% endif %}
+                    </td>
+                    <td><strong>{{ score.name }}</strong></td>
+                    <td><strong>{{ score.wpm }}</strong></td>
+                    <td>{{ score.accuracy }}%</td>
+                    <td>{{ score.mode | capitalize }}</td>
+                    <td>{{ score.difficulty | capitalize }}</td>
+                    <td>{{ score.timestamp[:10] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="text-center mt-5">
+        <p class="lead">No scores yet. Be the first!</p>
+        <a href="/" class="btn btn-primary mt-3">Start Typing</a>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Apply saved theme
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    document.body.className = 'theme-' + savedTheme;
+</script>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends "layout.html" %}
+
+{% block title %}Test{% endblock %}
+
+{% block bodyclass %}theme-{{ theme }}{% endblock %}
+
+{% block main %}
+<div class="container test-container">
+
+    <!-- Stats Bar -->
+    <div class="stats-bar text-center mb-4">
+        <div class="stat-box">
+            <span class="stat-label">WPM</span>
+            <span class="stat-value" id="wpm-display">0</span>
+        </div>
+        <div class="stat-box">
+            <span class="stat-label">Accuracy</span>
+            <span class="stat-value" id="accuracy-display">100%</span>
+        </div>
+        <div class="stat-box">
+            <span class="stat-label">Time</span>
+            <span class="stat-value" id="timer-display">
+                {% if mode == "timed" %}60{% else %}0{% endif %}
+            </span>
+        </div>
+        <div class="stat-box">
+            <span class="stat-label">Errors</span>
+            <span class="stat-value" id="errors-display">0</span>
+        </div>
+    </div>
+
+    <!-- Text Display -->
+    <div class="text-display mb-4" id="text-display">
+        {% for word in text.split() %}
+            <span class="word">
+                {% for char in word %}
+                    <span class="char" data-char="{{ char }}">{{ char }}</span>
+                {% endfor %}
+            </span>
+            {% if not loop.last %}
+                <span class="char space" data-char=" ">&nbsp;</span>
+            {% endif %}
+        {% endfor %}
+    </div>
+
+    <!-- Input Area -->
+    <div class="input-area text-center">
+        <input type="text" id="typing-input" class="typing-input"
+               placeholder="Start typing to begin..." autocomplete="off"
+               autocorrect="off" autocapitalize="off" spellcheck="false">
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="progress mt-4">
+        <div class="progress-bar" id="progress-bar" role="progressbar" style="width: 0%"></div>
+    </div>
+
+    <!-- Restart Button -->
+    <div class="text-center mt-4">
+        <button id="restart-btn" class="btn btn-secondary">Restart</button>
+        <a href="/" class="btn btn-outline-secondary ml-2">Change Mode</a>
+    </div>
+
+</div>
+
+<!-- Hidden fields for JS -->
+<input type="hidden" id="mode" value="{{ mode }}">
+<input type="hidden" id="difficulty" value="{{ difficulty }}">
+<input type="hidden" id="theme" value="{{ theme }}">
+<input type="hidden" id="full-text" value="{{ text }}">
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+{% endblock %}

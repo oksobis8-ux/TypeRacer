@@ -1,0 +1,111 @@
+{% extends "layout.html" %}
+
+{% block title %}Result{% endblock %}
+
+{% block bodyclass %}{% endblock %}
+
+{% block main %}
+<div class="container result-container text-center">
+
+    <h1 class="result-title">Test Complete!</h1>
+
+    <!-- Main Stats -->
+    <div class="result-stats row justify-content-center mt-5">
+        <div class="col-md-3">
+            <div class="result-card">
+                <div class="result-label">WPM</div>
+                <div class="result-value" id="wpm-val">{{ wpm }}</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="result-card">
+                <div class="result-label">Accuracy</div>
+                <div class="result-value">{{ accuracy }}%</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="result-card">
+                <div class="result-label">Personal Best</div>
+                <div class="result-value">{{ best_wpm }}</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="result-card">
+                <div class="result-label">Global Rank</div>
+                <div class="result-value">#{{ global_rank }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Details -->
+    <div class="result-details mt-4">
+        <span class="badge badge-info mr-2">{{ mode | capitalize }}</span>
+        <span class="badge badge-warning">{{ difficulty | capitalize }}</span>
+    </div>
+
+    <!-- Save Score Form -->
+    <div class="save-score mt-5">
+        <h4>Save your score to the leaderboard</h4>
+        <div class="input-group justify-content-center mt-3">
+            <input type="text" id="player-name" class="form-control name-input"
+                   placeholder="Enter your name" maxlength="20">
+            <div class="input-group-append">
+                <button id="save-btn" class="btn btn-success">Save Score</button>
+            </div>
+        </div>
+        <p id="save-message" class="mt-3"></p>
+    </div>
+
+    <!-- Actions -->
+    <div class="result-actions mt-5">
+        <a href="/test?mode={{ mode }}&difficulty={{ difficulty }}" class="btn btn-primary mr-3">
+            Try Again
+        </a>
+        <a href="/leaderboard" class="btn btn-outline-primary mr-3">
+            Leaderboard
+        </a>
+        <a href="/" class="btn btn-outline-secondary">
+            Change Mode
+        </a>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Apply saved theme
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    document.body.className = 'theme-' + savedTheme;
+
+    // Save score
+    document.getElementById('save-btn').addEventListener('click', function() {
+        const name = document.getElementById('player-name').value.trim();
+        if (!name) {
+            document.getElementById('save-message').innerHTML =
+                '<span style="color:red">Please enter your name.</span>';
+            return;
+        }
+
+        fetch('/save_score', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                name: name,
+                wpm: {{ wpm }},
+                accuracy: {{ accuracy }},
+                mode: '{{ mode }}',
+                difficulty: '{{ difficulty }}'
+            })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                document.getElementById('save-message').innerHTML =
+                    '<span style="color:green">Score saved! Check the leaderboard.</span>';
+                document.getElementById('save-btn').disabled = true;
+            }
+        });
+    });
+</script>
+{% endblock %}

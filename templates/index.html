@@ -1,0 +1,122 @@
+{% extends "layout.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block bodyclass %}theme-dark{% endblock %}
+
+{% block main %}
+<div class="hero text-center">
+    <h1>TypeRacer</h1>
+    <p class="lead">Test your typing speed and accuracy</p>
+</div>
+
+<div class="container my-5">
+
+    <!-- Mode Selection -->
+    <div class="text-center mb-5">
+        <h2>Select Mode</h2>
+        <div class="btn-group mt-3" id="mode-buttons">
+            <button class="btn btn-mode active" data-mode="normal">Normal</button>
+            <button class="btn btn-mode" data-mode="timed">Timed — 60s</button>
+            <button class="btn btn-mode" data-mode="words">Words — 50</button>
+        </div>
+    </div>
+
+    <!-- Difficulty Selection -->
+    <div class="text-center mb-5">
+        <h2>Select Difficulty</h2>
+        <div class="btn-group mt-3" id="difficulty-buttons">
+            <button class="btn btn-difficulty active" data-difficulty="easy">Easy</button>
+            <button class="btn btn-difficulty" data-difficulty="medium">Medium</button>
+            <button class="btn btn-difficulty" data-difficulty="hard">Hard</button>
+        </div>
+    </div>
+
+    <!-- Language Selection -->
+    <div class="text-center mb-5">
+        <h2>Select Language</h2>
+        <div class="btn-group mt-3" id="language-buttons">
+            <button class="btn btn-language active" data-language="english">English</button>
+            <button class="btn btn-language" data-language="turkish">Turkish</button>
+            <button class="btn btn-language" data-language="spanish">Spanish</button>
+        </div>
+    </div>
+
+    <!-- Theme Selection -->
+    <div class="text-center mb-5">
+        <h2>Select Theme</h2>
+        <div class="btn-group mt-3" id="theme-buttons">
+            <button class="btn btn-theme active" data-theme="dark">Dark</button>
+            <button class="btn btn-theme" data-theme="light">Light</button>
+            <button class="btn btn-theme" data-theme="retro">Retro</button>
+        </div>
+    </div>
+
+    <!-- Start Button -->
+    <div class="text-center mt-4">
+        <button id="start-btn" class="btn btn-start btn-lg">Start Typing</button>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let selectedMode = "normal";
+    let selectedDifficulty = "easy";
+    let selectedLanguage = "english";
+    let selectedTheme = "dark";
+
+    // Mode buttons
+    document.querySelectorAll('.btn-mode').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.btn-mode').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            selectedMode = this.dataset.mode;
+        });
+    });
+
+    // Difficulty buttons
+    document.querySelectorAll('.btn-difficulty').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.btn-difficulty').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            selectedDifficulty = this.dataset.difficulty;
+        });
+    });
+
+    // Language buttons
+    document.querySelectorAll('.btn-language').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.btn-language').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            selectedLanguage = this.dataset.language;
+        });
+    });
+
+    // Theme buttons
+    document.querySelectorAll('.btn-theme').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.btn-theme').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            selectedTheme = this.dataset.theme;
+            document.body.className = 'theme-' + selectedTheme;
+            localStorage.setItem('theme', selectedTheme);
+        });
+    });
+
+    // Apply saved theme on load
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    selectedTheme = savedTheme;
+    document.body.className = 'theme-' + savedTheme;
+    document.querySelector(`[data-theme="${savedTheme}"]`).classList.add('active');
+    document.querySelectorAll('.btn-theme').forEach(b => {
+        if (b.dataset.theme !== savedTheme) b.classList.remove('active');
+    });
+
+    // Start button
+    document.getElementById('start-btn').addEventListener('click', function() {
+        window.location.href = `/test?mode=${selectedMode}&difficulty=${selectedDifficulty}&language=${selectedLanguage}&theme=${selectedTheme}`;
+    });
+</script>
+{% endblock %}
